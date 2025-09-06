@@ -140,3 +140,292 @@ Assume we’re dealing with a `users` resource:
 ---
 
 Let me know if you’d like to compare REST vs. GraphQL, or want a sample REST API using Node.js or Flask.
+
+
+books in-memory server:
+--------------------------------
+// app.js
+const express = require('express');
+const bodyParser = require('body-parser');
+const app = express();
+const PORT = 3000;
+
+app.use(bodyParser.json());
+
+// In-memory book storage
+let books = [];
+let nextId = 1;
+
+// a) Create a book
+app.post('/books', (req, res) => {
+  const { title, author, year } = req.body;
+  if (!title || !author || !year) {
+    return res.status(400).json({ error: 'All fields are required: title, author, year' });
+  }
+
+  const newBook = {
+    id: nextId++,
+    title,
+    author,
+    year,
+  };
+
+  books.push(newBook);
+  res.status(201).json(newBook);
+});
+
+// b) Get all books
+app.get('/books', (req, res) => {
+  res.json(books);
+});
+
+// c) Get book by ID
+app.get('/books/:id', (req, res) => {
+  const bookId = parseInt(req.params.id);
+  const book = books.find(b => b.id === bookId);
+
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+
+  res.json(book);
+});
+
+// d) Update book by ID
+app.put('/books/:id', (req, res) => {
+  const bookId = parseInt(req.params.id);
+  const { title, author, year } = req.body;
+
+  const book = books.find(b => b.id === bookId);
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+
+  if (title) book.title = title;
+  if (author) book.author = author;
+  if (year) book.year = year;
+
+  res.json(book);
+});
+
+// e) Delete book by ID
+app.delete('/books/:id', (req, res) => {
+  const bookId = parseInt(req.params.id);
+  const index = books.findIndex(b => b.id === bookId);
+
+  if (index === -1) return res.status(404).json({ error: 'Book not found' });
+
+  const deletedBook = books.splice(index, 1);
+  res.json({ message: 'Book deleted', book: deletedBook[0] });
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`📚 Book API running at http://localhost:${PORT}`);
+});
+
+-------------------------------------------
+
+Books Desc:
+
+Here's a complete Express.js REST API application for managing book details — including:
+
+title
+
+author
+
+year
+
+✅ Features (As per your request)
+Endpoint	Method	Description
+/books	POST	Create a new book
+/books	GET	Get all books
+/books/:id	GET	Get a book by ID
+/books/:id	PUT	Update a book by ID
+/books/:id	DELETE	Delete a book by ID
+
+🧪 Sample API Usage with curl or Postman
+a) Create Book
+POST /books
+Body: {
+  "title": "1984",
+  "author": "George Orwell",
+  "year": 1949
+}
+
+b) Get All Books
+GET /books
+
+c) Get Book by ID
+GET /books/1
+
+d) Update Book by ID
+PUT /books/1
+Body: {
+  "title": "Animal Farm"
+}
+
+e) Delete Book by ID
+DELETE /books/1
+
+🧠 Notes
+
+This uses in-memory storage (books[]), so data is lost when the server restarts.
+
+For production, connect to a database like MongoDB, PostgreSQL, etc.
+
+
+Products single Page API
+========================================
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+
+const app = express();
+const PORT = 5000;
+
+app.use(cors());
+app.use(bodyParser.json());
+
+// MongoDB connection
+mongoose.connect('mongodb://localhost:27017/inventory', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+}).then(() => console.log('✅ MongoDB connected'))
+  .catch(err => console.error('❌ DB Error:', err));
+
+// Product schema
+const productSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  quantity: { type: Number, required: true },
+  price: { type: Number, required: true },
+});
+
+const Product = mongoose.model('Product', productSchema);
+
+// Create
+app.post('/products', async (req, res) => {
+  try {
+    const product = await Product.create(req.body);
+    res.status(201).json({ message: 'Product created', product });
+  } catch (err) {
+    res.status(400).json({ error: 'Creation failed', details: err.message });
+  }
+});
+
+// Read all
+app.get('/products', async (req, res) => {
+  const products = await Product.find();
+  const formatted = products.map(p => ({
+    id: p._id,
+    name: p.name,
+    quantity: p.quantity,
+    price: p.price
+  }));
+  res.json(formatted);
+});
+
+// Update
+app.put('/products/:id', async (req, res) => {
+  try {
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    res.json({ message: 'Product updated', product });
+  } catch (err) {
+    res.status(400).json({ error: 'Update failed', details: err.message });
+  }
+});
+
+// Delete
+app.delete('/products/:id', async (req, res) => {
+  try {
+    const result = await Product.findByIdAndDelete(req.params.id);
+    if (!result) return res.status(404).json({ error: 'Product not found' });
+    res.json({ message: 'Product deleted' });
+  } catch (err) {
+    res.status(400).json({ error: 'Delete failed' });
+  }
+});
+
+app.listen(PORT, () => console.log(`🚀 Server running at http://localhost:${PORT}`));
+
+=========================================
+
+5a. Write MongoDB query that retrieves all documents from the 'employees' collection where the 'Name' is "Rama" and Salary is greater than $50000. (2 marks) [Assume: employees' collection has the schema as 'Name' as string, Designation as string, Salary as number]
+
+db.employees.find({
+  Name: "Rama",
+  Salary: { $gt: 50000 }
+});
+Explanation:
+Name: "Rama" — matches documents where the Name field is exactly "Rama".
+
+Salary: { $gt: 50000 } — matches documents where Salary is greater than 50000.
+
+Both conditions together mean Name is "Rama" AND Salary > 50000.
+
+==========================================
+
+
+Different Ways to Handle Errors in Express
+1. Using Try-Catch Blocks (Synchronous and Async code)
+
+For synchronous code, you can use simple try-catch blocks.
+
+For asynchronous code (async/await), wrap the code in try-catch to catch errors.
+
+app.get('/example', async (req, res) => {
+  try {
+    const data = await someAsyncFunction();
+    res.json(data);
+  } catch (err) {
+    res.status(500).send('Internal Server Error');
+  }
+});
+
+2. Using Express Error-Handling Middleware
+
+Express has a special type of middleware that has 4 parameters:
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: err.message || 'Something went wrong!' });
+});
+
+
+This middleware catches errors passed with next(err) or thrown in async routes (with help of async wrappers).
+
+It centralizes error handling.
+
+3. Passing Errors to Next()
+
+Inside routes or middleware, you can forward errors to the error handler by calling:
+
+app.get('/route', (req, res, next) => {
+  try {
+    // some logic
+  } catch (error) {
+    next(error);  // Pass the error to Express error handler
+  }
+});
+
+
+Or for async:
+
+app.get('/async-route', async (req, res, next) => {
+  try {
+    const data = await someAsyncOp();
+    res.json(data);
+  } catch (error) {
+    next(error);
+  }
+});
+
+4. Using Promises with .catch()
+
+If you use promises without async/await:
+
+someAsyncFunction()
+  .then(data => res.json(data))
+  .catch(next);  // Automatically passes error to error middleware
