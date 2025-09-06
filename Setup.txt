@@ -15,3 +15,128 @@ npm install -g express-generator
 express
 npm i
 
+1. 
+-----------------------------------------------
+import React, { useState, useEffect } from 'react';
+
+const ItemCounter = () => {
+  const [count, setCount] = useState(0);
+
+  // This effect runs every time the count changes
+  useEffect(() => {
+    console.log(`Count changed to: ${count}`);
+
+    // Example side effect: change document title
+    document.title = `Count: ${count}`;
+
+    // Example of cleanup function
+    return () => {
+      console.log(`Cleaning up... Previous count: ${count}`);
+    };
+  }, [count]); // Dependency array: effect runs when count changes
+
+  const increase = () => setCount(prev => prev + 1);
+  const decrease = () => setCount(prev => prev - 1);
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'Arial' }}>
+      <h1>Item Counter</h1>
+      <p>Count: {count}</p>
+      <button onClick={increase} style={{ marginRight: '10px' }}>Increase</button>
+      <button onClick={decrease} style={{ marginRight: '10px' }}>Decrease</button>
+      <button onClick={() => setCount(0)}>Clean up</button>
+    </div>
+  );
+};
+
+export default ItemCounter;
+
+
+2. Rest API:
+-----------------------------------------------
+### ✅ What is a REST API?
+
+**REST API** (Representational State Transfer Application Programming Interface) is a **web service** that follows **REST architecture principles** to allow different systems (typically client and server) to **communicate over HTTP** using standard methods.
+
+REST APIs are **stateless**, use **HTTP methods** like GET, POST, PUT, DELETE, and communicate using **standard formats** like **JSON** or **XML** (usually JSON today).
+
+---
+
+### 🔍 Key Concepts of REST API:
+
+| Concept            | Description                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| **Resource**       | Any data object (e.g., User, Product, Post) accessible via URL.                    |
+| **Endpoint**       | A specific URL that maps to a resource or action.                                  |
+| **HTTP Methods**   | Used to perform actions: GET (read), POST (create), PUT (update), DELETE (remove). |
+| **Stateless**      | Each request is independent; server doesn’t store client session info.             |
+| **Representation** | Data sent to/from the client is usually in JSON or XML format.                     |
+
+---
+
+### 📜 Rules / Constraints of REST API
+
+To be considered truly "RESTful", an API should follow these **6 rules (or constraints)**:
+
+---
+
+#### 1. **Client-Server Architecture**
+
+* Separation of concerns: the client handles the UI/UX, and the server handles data and business logic.
+* Allows independent development and scaling.
+
+#### 2. **Statelessness**
+
+* Each request from the client to the server must contain all the information needed to understand and process it.
+* The server does **not** store anything about the latest client request.
+
+#### 3. **Cacheability**
+
+* Responses must define themselves as **cacheable or not** to improve performance.
+* Helps reduce unnecessary requests and server load.
+
+#### 4. **Uniform Interface (Very Important)**
+
+This is the key constraint that separates REST from other APIs. It simplifies the architecture by standardizing interactions:
+
+* Use **standard HTTP methods** (GET, POST, PUT, DELETE).
+* Use **resource URIs** (e.g., `/users/1`).
+* Use **standard data formats** like JSON.
+* Use **HATEOAS** (Hypermedia as the Engine of Application State) – optional in most cases but ideal for full REST.
+
+#### 5. **Layered System**
+
+* The API may be made up of several layers (e.g., authentication, load balancing, caching), and the client should not be aware of this.
+* Each layer works independently and transparently.
+
+#### 6. **Code on Demand (Optional)**
+
+* Servers can send executable code to the client (like JavaScript).
+* Rarely used but allowed in REST.
+
+---
+
+### 📌 Example of REST API Endpoints
+
+Assume we’re dealing with a `users` resource:
+
+| HTTP Method | Endpoint   | Action             |
+| ----------- | ---------- | ------------------ |
+| GET         | `/users`   | Get all users      |
+| GET         | `/users/1` | Get user with ID 1 |
+| POST        | `/users`   | Create new user    |
+| PUT         | `/users/1` | Update user 1      |
+| DELETE      | `/users/1` | Delete user 1      |
+
+---
+
+### 🧠 Summary
+
+* A **REST API** is a stateless, client-server web service using standard HTTP protocols.
+* It treats everything as a **resource**, accessed via URIs.
+* Follows **6 architectural constraints** for simplicity, scalability, and performance.
+* Commonly used in web and mobile apps for backend communication.
+
+---
+
+Let me know if you’d like to compare REST vs. GraphQL, or want a sample REST API using Node.js or Flask.
