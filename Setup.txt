@@ -1,0 +1,17 @@
+Client:
+
+https://create-react-app.dev/docs/getting-started/
+
+npx create-react-app client
+cd client
+npm start
+
+
+Server:
+
+https://expressjs.com/en/starter/generator.html
+
+npm install -g express-generator
+express
+npm i
+
